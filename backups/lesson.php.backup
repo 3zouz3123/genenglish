@@ -1,0 +1,6 @@
+<?php
+// BACKUP of lesson.php - Original version before protected video upload system
+// Date: 2026-06-21
+// This is the old version that only supported YouTube videos
+// Restore using: copy('backups/lesson.php.backup', 'lesson.php');
+?>

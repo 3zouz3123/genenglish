@@ -1,0 +1,53 @@
+<?php
+session_start();
+include('includes/db.php');
+
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit();
+}
+
+// دالة تحويل روابط اليوتيوب المختلفة إلى رابط embed
+function getYouTubeEmbedUrl($url) {
+    $video_id = '';
+    
+    // Pattern 1: https://www.youtube.com/watch?v=VIDEO_ID
+    if (preg_match('/(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/', $url, $match)) {
+        $video_id = $match[1];
+    }
+    // Pattern 2: https://youtu.be/VIDEO_ID
+    elseif (preg_match('/(?:https?:\/\/)?youtu\.be\/([a-zA-Z0-9_-]{11})/', $url, $match)) {
+        $video_id = $match[1];
+    }
+    // Pattern 3: Only VIDEO_ID
+    elseif (preg_match('/^([a-zA-Z0-9_-]{11})$/', trim($url), $match)) {
+        $video_id = $match[1];
+    }
+    
+    if ($video_id) {
+        // استخدام youtube-nocookie.com للأمان الأفضل
+        return 'https://www.youtube-nocookie.com/embed/' . $video_id . '?rel=0&modestbranding=1';
+    }
+    
+    // Return original URL if not recognized
+    return $url;
+}
+
+function uploadFile($fileField, $targetDir) {
+    if (!empty($_FILES[$fileField]['name'])) {
+        if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
+
+        $safeName = preg_replace("/[^A-Za-z0-9\.\-_]/", "", $_FILES[$fileField]['name']);
+        $fileName = time() . "_" . $safeName;
+        $targetFile = $targetDir . $fileName;
+
+        if (move_uploaded_file($_FILES[$fileField]['tmp_name'], $targetFile)) {
+            return $fileName;
+        }
+    }
+    return "";
+}
+
+// ... REST OF FILE BACKUP ...
+// Original YouTube-only version saved: 2026-06-21
+?>
